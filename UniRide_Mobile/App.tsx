@@ -3,10 +3,19 @@ import { useState } from 'react';
 import { Pressable, SafeAreaView, Text, View } from 'react-native';
 import RegistrationScreen from './src/RegistrationScreen';
 import CreateRideScreen from './src/CreateRideScreen';
+import VehicleDetailsScreen from './src/VehicleDetailsScreen';
 import type { AccessTokenProvider } from './src/rideApi';
 import SeatRequestResponseScreen, { type SeatRequestSummary } from './src/SeatRequestResponseScreen';
 
 const noSession: AccessTokenProvider = async () => null;
+
+type Page = 'register' | 'ride' | 'vehicle';
+
+const tabs: { page: Page; label: string }[] = [
+  { page: 'register', label: 'Register' },
+  { page: 'ride', label: 'Create a ride' },
+  { page: 'vehicle', label: 'Vehicle details' },
+];
 
 /** Future authentication can supply a provider without changing the ride form. */
 interface AppProps {
