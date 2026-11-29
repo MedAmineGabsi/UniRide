@@ -8,16 +8,20 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import ca.mcgill.ecse428.UniRide_Backend.dto.CreateRideRequest;
 import ca.mcgill.ecse428.UniRide_Backend.dto.RideResponse;
+import ca.mcgill.ecse428.UniRide_Backend.dto.SearchRidesResponse;
 import ca.mcgill.ecse428.UniRide_Backend.exception.UniRideException;
 import ca.mcgill.ecse428.UniRide_Backend.model.Ride;
 import ca.mcgill.ecse428.UniRide_Backend.service.RideCancellationService;
+import ca.mcgill.ecse428.UniRide_Backend.service.RideSearchService;
 import ca.mcgill.ecse428.UniRide_Backend.service.RideService;
 
 @RestController
@@ -29,10 +33,29 @@ public class RideController {
 
     private final RideService rideService;
     private final RideCancellationService rideCancellationService;
+    private final RideSearchService rideSearchService;
 
-    public RideController(RideService rideService, RideCancellationService rideCancellationService) {
+    public RideController(RideService rideService, RideSearchService rideSearchService,
+            RideCancellationService rideCancellationService) {
         this.rideService = rideService;
+        this.rideSearchService = rideSearchService;
         this.rideCancellationService = rideCancellationService;
+    }
+
+    /**
+     * Searches open rides for the signed-in user (Feature ID04). Every parameter is optional;
+     * departureDate is yyyy-MM-dd.
+     *
+     * <p>200 with the matching rides, earliest departure first (with the message "No rides found"
+     * when there are none); 400 "Invalid departure date" / "Departure date cannot be in the past";
+     * 401 "Unauthorized request" if the user is not a registered UniRide user.
+     */
+    @GetMapping
+    public SearchRidesResponse searchRides(@AuthenticationPrincipal Jwt jwt,
+            @RequestParam(required = false) String origin,
+            @RequestParam(required = false) String destination,
+            @RequestParam(required = false) String departureDate) {
+        return rideSearchService.searchRides(emailOf(jwt), origin, destination, departureDate);
     }
 
     /**
