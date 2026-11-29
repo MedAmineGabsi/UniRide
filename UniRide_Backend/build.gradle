@@ -53,10 +53,33 @@ dependencies {
     testImplementation 'io.cucumber:cucumber-junit-platform-engine'
     testImplementation 'org.junit.platform:junit-platform-suite'
 	testCompileOnly 'org.projectlombok:lombok'
-	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+	testImplementation 'org.junit.platform:junit-platform-launcher' // used by AcceptanceTest
 	testAnnotationProcessor 'org.projectlombok:lombok'
 }
 
 tasks.named('test') {
 	useJUnitPlatform()
+	// Print every test (one line per Cucumber scenario / example row) with its result
+	testLogging {
+		events 'passed', 'skipped', 'failed'
+		exceptionFormat 'full'
+	}
+}
+
+// Runs only the acceptance tests (AcceptanceTest: one test factory per feature file),
+// one line per scenario / example row. Usage: ./gradlew acceptanceTest
+tasks.register('acceptanceTest', Test) {
+	description = 'Runs the Cucumber acceptance tests, one result per scenario.'
+	group = 'verification'
+	testClassesDirs = sourceSets.test.output.classesDirs
+	classpath = sourceSets.test.runtimeClasspath
+	useJUnitPlatform()
+	filter {
+		includeTestsMatching 'ca.mcgill.ecse428.UniRide_Backend.cucumber.AcceptanceTest'
+	}
+	outputs.upToDateWhen { false }
+	testLogging {
+		events 'passed', 'skipped', 'failed'
+		exceptionFormat 'full'
+	}
 }
