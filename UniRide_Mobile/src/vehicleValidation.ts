@@ -37,11 +37,12 @@ export function validateVehicle(values: VehicleValidationValues): VehicleValidat
   const seats = values.seatCapacity.trim();
   if (!seats) {
     errors.seatCapacity = 'Seat capacity is required';
-  } else if (!/^-?\d+$/.test(seats) || !Number.isInteger(Number(seats)) ||
-      Number(seats) < -2147483648 || Number(seats) > 2147483647) {
-    errors.seatCapacity = 'Enter a whole number no greater than 2147483647';
+  } else if (!/^-?\d+$/.test(seats)) {
+    errors.seatCapacity = 'Seat capacity must be a whole number';
   } else if (Number(seats) <= 1) {
     errors.seatCapacity = 'Seat capacity must be greater than 1';
+  } else if (Number(seats) > 2147483647) {
+    errors.seatCapacity = 'Seat capacity is too large';
   }
 
   return errors;

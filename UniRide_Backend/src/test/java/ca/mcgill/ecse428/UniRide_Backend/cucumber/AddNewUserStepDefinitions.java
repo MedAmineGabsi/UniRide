@@ -29,6 +29,7 @@ import io.cucumber.java.Before;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
+import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.json.JsonMapper;
 
 public class AddNewUserStepDefinitions {
@@ -47,7 +48,10 @@ public class AddNewUserStepDefinitions {
     @Autowired
     private LastResponse lastResponse;
 
-    private final JsonMapper jsonMapper = JsonMapper.builder().build();
+    /** Ignores fields other than the error ones, e.g. the "rides" of a ride search response. */
+    private final JsonMapper jsonMapper = JsonMapper.builder()
+            .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+            .build();
     private MockMvc mockMvc;
     private Draft draft;
     private MockHttpServletResponse response;
