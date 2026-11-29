@@ -79,7 +79,7 @@ import org.junit.platform.launcher.listeners.TestExecutionSummary;
  * Every scenario / example row is run by the Cucumber engine with the usual glue and Spring context.
  */
 @DisplayNameGeneration(DisplayNameGenerator.Simple.class)
-@TestClassOrder(ClassOrderer.ClassName.class) // ID01, ID03, ID04, ID05
+@TestClassOrder(ClassOrderer.ClassName.class) // ID01, ID03, ID04, ID05, ID15, ID20, ID21
 class AcceptanceTest {
 
     @Test
@@ -276,6 +276,122 @@ class AcceptanceTest {
             return outline();
         }
     }
+
+    @Nested
+    @TestMethodOrder(FeatureFileOrder.class)
+    class ID15_Add_Vehicle_Details {
+
+        @TestFactory
+        Stream<DynamicNode> ID15_Driver_adds_the_details_of_their_vehicle_Normal_Flow() {
+            return outline();
+        }
+
+        @Test
+        void ID15_A_passenger_attempts_to_add_vehicle_details_Error_Flow() throws Throwable {
+            scenario();
+        }
+
+        @Test
+        void ID15_An_unregistered_user_attempts_to_add_vehicle_details_Error_Flow() throws Throwable {
+            scenario();
+        }
+
+        @TestFactory
+        Stream<DynamicNode> ID15_Driver_adds_a_vehicle_with_missing_or_invalid_details_Error_Flow() {
+            return outline();
+        }
+
+        @Test
+        void ID15_Driver_who_already_has_a_vehicle_attempts_to_add_another_one_Error_Flow() throws Throwable {
+            scenario();
+        }
+
+        @TestFactory
+        Stream<DynamicNode> ID15_Driver_adds_a_vehicle_with_a_license_plate_that_is_already_registered_Error_Flow() {
+            return outline();
+        }
+    }
+
+    @Nested
+    @TestMethodOrder(FeatureFileOrder.class)
+    class ID20_Finish_A_Ride {
+
+        @Test
+        void ID20_The_driver_finishes_their_own_ride() throws Throwable {
+            scenario();
+        }
+
+        @Test
+        void ID20_The_driver_finishes_an_open_ride_at_its_scheduled_arrival() throws Throwable {
+            scenario();
+        }
+
+        @Test
+        void ID20_The_driver_cannot_finish_a_ride_before_its_scheduled_arrival() throws Throwable {
+            scenario();
+        }
+
+        @Test
+        void ID20_Another_driver_cannot_finish_the_ride() throws Throwable {
+            scenario();
+        }
+
+        @Test
+        void ID20_A_passenger_cannot_finish_a_ride() throws Throwable {
+            scenario();
+        }
+
+        @Test
+        void ID20_The_driver_cannot_finish_a_cancelled_ride() throws Throwable {
+            scenario();
+        }
+
+        @Test
+        void ID20_The_driver_cannot_finish_an_already_completed_ride() throws Throwable {
+            scenario();
+        }
+
+        @Test
+        void ID20_The_driver_tries_to_finish_a_ride_that_does_not_exist() throws Throwable {
+            scenario();
+        }
+    }
+
+    @Nested
+    @TestMethodOrder(FeatureFileOrder.class)
+    class ID21_Cancel_A_Ride {
+
+        @TestFactory
+        Stream<DynamicNode> ID21_The_driver_cancels_their_own_open_or_full_ride_Normal_Flow() {
+            return outline();
+        }
+
+        @Test
+        void ID21_Pending_and_accepted_seat_requests_are_cancelled_with_the_ride_Normal_Flow() throws Throwable {
+            scenario();
+        }
+
+        @TestFactory
+        Stream<DynamicNode> ID21_Someone_other_than_the_ride_s_driver_tries_to_cancel_it_Error_Flow() {
+            return outline();
+        }
+
+        @TestFactory
+        Stream<DynamicNode> ID21_The_driver_tries_to_cancel_a_ride_that_has_already_departed_Error_Flow() {
+            return outline();
+        }
+
+        @TestFactory
+        Stream<DynamicNode> ID21_The_driver_tries_to_cancel_a_ride_that_is_not_open_or_full_Error_Flow() {
+            return outline();
+        }
+
+        @Test
+        void ID21_The_driver_tries_to_cancel_a_ride_that_does_not_exist_Error_Flow() throws Throwable {
+            scenario();
+        }
+    }
+
 
     // ---------------------------------------------------------------------------------------------
     // Running a scenario from the test method named after it
