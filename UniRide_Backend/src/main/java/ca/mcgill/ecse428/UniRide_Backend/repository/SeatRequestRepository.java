@@ -15,4 +15,7 @@ public interface SeatRequestRepository extends CrudRepository<SeatRequest, Integ
     boolean existsByPassengerAndRide(Passenger passenger, Ride ride);
 
     List<SeatRequest> findByRideAndStatus(Ride ride, SeatRequestStatus status);
+
+    // TID091: the rater was a passenger on the trip (had an ACCEPTED seat request)
+    boolean existsByPassengerAndRideAndStatus(Passenger passenger, Ride ride, SeatRequestStatus status);
 }   
