@@ -1,4 +1,4 @@
-@ID08 @wip
+@ID08
 Feature: Rate Driver Experience
   As a UniRide passenger
   I want to rate my driver after a completed trip (1 to 5 stars, with an optional comment)
@@ -72,6 +72,18 @@ Feature: Rate Driver Experience
       |     0 |
       |     6 |
       |    -1 |
+
+  Scenario Outline: Passenger gives a score that is not a whole number (Error Flow)
+    When passenger "jef.smith@mail.mcgill.ca" rates the driver of ride 1 with score <score> and comment ""
+    Then the rate-driver response status is 400
+    And a "Score must be a whole number" message is issued
+    And no rating is created
+
+    Examples:
+      | score |
+      |   4.5 |
+      |   0.5 |
+      |  2.25 |
 
   Scenario: Passenger submits a rating without a score (Error Flow)
     When passenger "jef.smith@mail.mcgill.ca" rates the driver of ride 1 without a score
