@@ -5,16 +5,10 @@ import RegistrationScreen from './src/RegistrationScreen';
 import CreateRideScreen from './src/CreateRideScreen';
 import VehicleDetailsScreen from './src/VehicleDetailsScreen';
 import type { AccessTokenProvider } from './src/rideApi';
+import { createVehicleSubmitter } from './src/vehicleApi';
 import type { VehicleSubmitter } from './src/vehicleForm';
 
 const noSession: AccessTokenProvider = async () => null;
-
-/** Placeholder until the add_vehicle API call (TID109) is merged. */
-const vehicleApiNotReady: VehicleSubmitter = async () => ({
-  ok: false,
-  message: 'Saving vehicle details is not available yet.',
-  errors: {},
-});
 
 type Page = 'register' | 'ride' | 'vehicle';
 
@@ -27,7 +21,7 @@ const tabs: { page: Page; label: string }[] = [
 /** Future authentication can supply a provider without changing the ride form. */
 export default function App({
   getAccessToken = noSession,
-  submitVehicle = vehicleApiNotReady,
+  submitVehicle,
 }: {
   getAccessToken?: AccessTokenProvider;
   submitVehicle?: VehicleSubmitter;
@@ -48,7 +42,7 @@ export default function App({
         <CreateRideScreen getAccessToken={getAccessToken} />
       </View>
       <View style={{ flex: 1, display: page === 'vehicle' ? 'flex' : 'none' }}>
-        <VehicleDetailsScreen submitVehicle={submitVehicle} />
+        <VehicleDetailsScreen submitVehicle={submitVehicle ?? createVehicleSubmitter(getAccessToken)} />
       </View>
       <StatusBar style="auto" />
     </SafeAreaView>
