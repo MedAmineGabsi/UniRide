@@ -79,7 +79,7 @@ import org.junit.platform.launcher.listeners.TestExecutionSummary;
  * Every scenario / example row is run by the Cucumber engine with the usual glue and Spring context.
  */
 @DisplayNameGeneration(DisplayNameGenerator.Simple.class)
-@TestClassOrder(ClassOrderer.ClassName.class) // ID01, ID03, ID04, ID05, ID15, ID20, ID21
+@TestClassOrder(ClassOrderer.ClassName.class) // ID01, ID03, ID04, ID05, ID08, ID15, ID20, ID21
 class AcceptanceTest {
 
     @Test
@@ -274,6 +274,86 @@ class AcceptanceTest {
         @TestFactory
         Stream<DynamicNode> ID05_Passenger_requests_zero_or_negative_seats_Error_Flow() {
             return outline();
+        }
+    }
+
+    @Nested
+    @TestMethodOrder(FeatureFileOrder.class)
+    class ID08_Rate_Driver_Experience {
+
+        @TestFactory
+        Stream<DynamicNode> ID08_Passenger_rates_the_driver_of_a_completed_trip_Normal_Flow() {
+            return outline();
+        }
+
+        @Test
+        void ID08_Driver_average_rating_is_updated_after_a_new_rating_Normal_Flow() throws Throwable {
+            scenario();
+        }
+
+        @Test
+        void ID08_Driver_average_rating_includes_ratings_from_different_trips_Normal_Flow() throws Throwable {
+            scenario();
+        }
+
+        @Test
+        void ID08_Driver_with_no_ratings_has_no_average_rating_Normal_Flow() throws Throwable {
+            scenario();
+        }
+
+        @TestFactory
+        Stream<DynamicNode> ID08_Passenger_gives_a_score_outside_1_to_5_Error_Flow() {
+            return outline();
+        }
+
+        @TestFactory
+        Stream<DynamicNode> ID08_Passenger_gives_a_score_that_is_not_a_whole_number_Error_Flow() {
+            return outline();
+        }
+
+        @Test
+        void ID08_Passenger_submits_a_rating_without_a_score_Error_Flow() throws Throwable {
+            scenario();
+        }
+
+        @Test
+        void ID08_Passenger_submits_a_comment_of_exactly_the_maximum_length_Normal_Flow() throws Throwable {
+            scenario();
+        }
+
+        @Test
+        void ID08_Passenger_submits_a_comment_that_is_too_long_Error_Flow() throws Throwable {
+            scenario();
+        }
+
+        @TestFactory
+        Stream<DynamicNode> ID08_Passenger_rates_the_driver_of_a_trip_that_is_not_completed_Error_Flow() {
+            return outline();
+        }
+
+        @TestFactory
+        Stream<DynamicNode> ID08_User_who_was_not_a_passenger_on_the_trip_tries_to_rate_the_driver_Error_Flow() {
+            return outline();
+        }
+
+        @Test
+        void ID08_Driver_tries_to_rate_themselves_on_their_own_trip_Error_Flow() throws Throwable {
+            scenario();
+        }
+
+        @Test
+        void ID08_Passenger_rates_the_same_trip_twice_Error_Flow() throws Throwable {
+            scenario();
+        }
+
+        @Test
+        void ID08_Passenger_rates_the_driver_of_a_trip_that_does_not_exist_Error_Flow() throws Throwable {
+            scenario();
+        }
+
+        @Test
+        void ID08_Unregistered_user_tries_to_rate_a_driver_Error_Flow() throws Throwable {
+            scenario();
         }
     }
 

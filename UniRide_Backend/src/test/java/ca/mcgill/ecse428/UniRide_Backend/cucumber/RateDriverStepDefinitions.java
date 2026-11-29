@@ -2,7 +2,6 @@
 package ca.mcgill.ecse428.UniRide_Backend.cucumber;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
@@ -40,7 +39,8 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Step definitions for ID08 Rate Driver Experience. The Background (current date, drivers,
- * passengers, rides, seat requests) uses the ID05 steps in {@link SeatRequestStepDefinitions}.
+ * passengers, rides, seat requests) and "ride ... does not exist" use the steps in
+ * {@link SeatRequestStepDefinitions}.
  */
 public class RateDriverStepDefinitions {
 
@@ -77,11 +77,6 @@ public class RateDriverStepDefinitions {
     @Given("passenger {string} has rated the driver of ride {int} with score {int}")
     public void passengerHasRatedTheDriver(String email, int rideId, int score) {
         ratingRepository.save(new Rating(ride(rideId), passenger(email), score, null, LocalDateTime.now()));
-    }
-
-    @Given("ride {int} does not exist")
-    public void rideDoesNotExist(int rideId) {
-        assertFalse(rideRepository.existsById(rideIds.databaseIdOf(rideId)));
     }
 
     // ------------------------------------------------------------------ When
