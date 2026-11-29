@@ -1,4 +1,3 @@
-@wip
 Feature: Search For Rides
 As a UniRide Passenger
 I would like to search for available rides by origin, destination and departure date
