@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, type ComponentRef, type Ref } from 'react';
 import {
   Pressable,
   ScrollView,
@@ -15,7 +15,9 @@ import {
   type VehicleField,
   type VehicleSubmitter,
   type VehicleValidator,
+  type VehicleValues,
 } from './vehicleForm';
+import { validateVehicle } from './vehicleValidation';
 
 const fields: {
   name: VehicleField;
@@ -37,20 +39,38 @@ const fields: {
   },
 ];
 
+const FIELD_ORDER = fields.map((field) => field.name);
+
+type InputHandle = ComponentRef<typeof TextInput>;
+
+/**
+ * Backend errors that come back as a message only (409) but are about one field,
+ * so they are also shown under that field.
+ */
+const SERVER_MESSAGE_FIELDS: Record<string, VehicleField> = {
+  'A car with this license plate is already registered': 'licensePlate',
+};
+
+export const CORRECT_FIELDS_MESSAGE = 'Please correct the highlighted fields.';
+
 interface FieldProps extends TextInputProps {
   label: string;
   name: VehicleField;
   hint?: string;
   error?: string;
+  inputRef?: Ref<InputHandle>;
 }
 
-function Field({ label, name, hint, error, ...inputProps }: FieldProps) {
+function Field({ label, name, hint, error, inputRef, ...inputProps }: FieldProps) {
   return (
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
       {hint ? <Text style={styles.hint}>{hint}</Text> : null}
       <TextInput
+        ref={inputRef}
         accessibilityLabel={label}
+        // Screen readers announce the error when the field is focused.
+        accessibilityHint={error}
         testID={`input-${name}`}
         style={[styles.input, error ? styles.inputError : null]}
         {...inputProps}
@@ -64,34 +84,52 @@ function Field({ label, name, hint, error, ...inputProps }: FieldProps) {
   );
 }
 
-/** No client-side checks until the vehicle validation (TID108) is plugged in; the backend still validates. */
-const noClientValidation: VehicleValidator = () => ({});
+/** The first field, in form order, that has an error. */
+function firstInvalidField(errors: VehicleErrors): VehicleField | undefined {
+  return FIELD_ORDER.find((name) => errors[name]);
+}
 
 interface VehicleDetailsScreenProps {
-  /** Sends the details to the backend (TID109). */
+  /** Sends the details to the backend. */
   submitVehicle: VehicleSubmitter;
-  /** Client-side checks (TID108). */
+  /** Client-side checks run before submitting; defaults to the vehicle validation rules. */
   validate?: VehicleValidator;
   onSignIn?: () => void;
 }
 
 export default function VehicleDetailsScreen({
   submitVehicle,
-  validate = noClientValidation,
+  validate = validateVehicle,
   onSignIn,
 }: VehicleDetailsScreenProps) {
-  const [values, setValues] = useState({ ...EMPTY_VEHICLE });
+  const [values, setValues] = useState<VehicleValues>({ ...EMPTY_VEHICLE });
   const [errors, setErrors] = useState<VehicleErrors>({});
+  // Fields the driver has typed in; only those are checked when they lose focus.
+  const [touched, setTouched] = useState<Partial<Record<VehicleField, boolean>>>({});
   const [message, setMessage] = useState('');
   const [success, setSuccess] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [needsSignIn, setNeedsSignIn] = useState(false);
   // Guard immediately, before React renders the disabled submit button.
   const busy = useRef(false);
+  const inputs = useRef<Partial<Record<VehicleField, InputHandle | null>>>({});
+
+  const focusFirstError = (found: VehicleErrors) => {
+    const name = firstInvalidField(found);
+    if (name) inputs.current[name]?.focus();
+  };
 
   const setField = (name: VehicleField) => (text: string) => {
     setValues((previous) => ({ ...previous, [name]: text }));
+    setTouched((previous) => ({ ...previous, [name]: true }));
     setErrors((previous) => ({ ...previous, [name]: undefined }));
+  };
+
+  /** Shows (or clears) the error of a field the driver has typed in, as soon as they leave it. */
+  const checkField = (name: VehicleField) => () => {
+    if (!touched[name]) return;
+    const error = validate(values)[name];
+    setErrors((previous) => ({ ...previous, [name]: error }));
   };
 
   const onSubmit = async () => {
@@ -101,7 +139,8 @@ export default function VehicleDetailsScreen({
     setMessage('');
     setNeedsSignIn(false);
     if (Object.keys(found).length > 0) {
-      setMessage('Please correct the highlighted fields.');
+      setMessage(CORRECT_FIELDS_MESSAGE);
+      focusFirstError(found);
       return;
     }
 
@@ -113,9 +152,13 @@ export default function VehicleDetailsScreen({
         setSuccess(true);
         setMessage('Your vehicle details were saved.');
       } else {
+        const serverErrors: VehicleErrors = { ...result.errors };
+        const field = SERVER_MESSAGE_FIELDS[result.message];
+        if (field && !serverErrors[field]) serverErrors[field] = result.message;
         setMessage(result.message);
-        setErrors(result.errors);
+        setErrors(serverErrors);
         setNeedsSignIn(!!result.authenticationRequired);
+        focusFirstError(serverErrors);
       }
     } catch {
       setMessage('Something went wrong. Your details have been kept.');
@@ -138,6 +181,8 @@ export default function VehicleDetailsScreen({
           value={values[name]}
           error={errors[name]}
           onChangeText={setField(name)}
+          onBlur={checkField(name)}
+          inputRef={(input) => { inputs.current[name] = input; }}
           editable={!submitting && !success}
           autoCapitalize={autoCapitalize}
           autoCorrect={false}
@@ -184,7 +229,7 @@ const styles = StyleSheet.create({
   label: { fontWeight: '600', marginBottom: 4 },
   hint: { color: '#555' },
   input: { borderWidth: 1, borderColor: '#999', borderRadius: 6, padding: 10 },
-  inputError: { borderColor: '#c62828' },
+  inputError: { borderColor: '#c62828', borderWidth: 2 },
   error: { color: '#c62828', marginTop: 4 },
   success: { color: '#2e7d32', marginVertical: 8 },
   button: {
