@@ -23,8 +23,8 @@ public class RatingValidator {
     public static final String SCORE_RANGE_MESSAGE = "Score must be between 1 and 5";
     public static final String SCORE_WHOLE_NUMBER_MESSAGE = "Score must be a whole number";
     public static final String COMMENT_TOO_LONG_MESSAGE = "Comment must be at most 500 characters";
-    public static final String TRIP_NOT_COMPLETED_MESSAGE = "Trip is not completed";
-    public static final String NOT_A_PASSENGER_MESSAGE = "Not a passenger on this trip";
+    public static final String TRIP_NOT_COMPLETED_MESSAGE = "Ride is not completed";
+    public static final String NOT_A_PASSENGER_MESSAGE = "Not a passenger on this ride";
     public static final String CANNOT_RATE_YOURSELF_MESSAGE = "Cannot rate yourself";
     public static final String ALREADY_RATED_MESSAGE = "Already rated";
 

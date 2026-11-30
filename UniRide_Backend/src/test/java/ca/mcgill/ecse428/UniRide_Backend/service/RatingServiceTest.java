@@ -1,4 +1,4 @@
-// TID094, TID096
+// TID094, TID096, TID101
 package ca.mcgill.ecse428.UniRide_Backend.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -123,13 +123,13 @@ class RatingServiceTest {
     }
 
     @Test
-    void unregisteredUserIsUnauthorizedBeforeAnythingElse() {
+    void unregisteredUserIsNotFoundBeforeAnythingElse() {
         when(persons.findByEmailIgnoreCase("fred.smith@gmail.com")).thenReturn(Optional.empty());
 
         UniRideException e = assertThrows(UniRideException.class,
                 () -> service.rateDriver("fred.smith@gmail.com", RIDE_ID, 0, null));
 
-        assertError(HttpStatus.UNAUTHORIZED, "Unauthorized request", e);
+        assertError(HttpStatus.NOT_FOUND, "User not found", e);
         verifyNoInteractions(rides, ratings);
     }
 
@@ -162,7 +162,7 @@ class RatingServiceTest {
 
         UniRideException e = assertThrows(UniRideException.class, () -> service.rateDriver(EMAIL, 99, 4, null));
 
-        assertError(HttpStatus.NOT_FOUND, "Trip not found", e);
+        assertError(HttpStatus.NOT_FOUND, "Ride not found", e);
     }
 
     @Test
@@ -189,7 +189,7 @@ class RatingServiceTest {
 
         UniRideException e = assertThrows(UniRideException.class, () -> service.rateDriver(EMAIL, RIDE_ID, 4, null));
 
-        assertError(HttpStatus.FORBIDDEN, "Not a passenger on this trip", e);
+        assertError(HttpStatus.FORBIDDEN, "Not a passenger on this ride", e);
         verify(ratings, never()).saveAndFlush(any());
     }
 
@@ -224,5 +224,34 @@ class RatingServiceTest {
 
         assertSame(other, assertThrows(DataIntegrityViolationException.class,
                 () -> service.rateDriver(EMAIL, RIDE_ID, 4, null)));
+    }
+
+    // ------------------------------------------------------------------ TID101: profile average
+
+    @Test
+    void driverProfileAverageIsLookedUpById() {
+        DriverRatingSummary average = new DriverRatingSummary(Double.valueOf(4.33), 3L);
+        when(drivers.findById(10)).thenReturn(Optional.of(rideDriver));
+        when(ratings.getAverageForDriver(rideDriver)).thenReturn(average);
+
+        assertSame(average, service.getAverageForDriverId(10));
+    }
+
+    @Test
+    void driverProfileAverageOfAnUnknownDriverIsNotFound() {
+        when(drivers.findById(99)).thenReturn(Optional.empty());
+
+        UniRideException e = assertThrows(UniRideException.class, () -> service.getAverageForDriverId(99));
+
+        assertError(HttpStatus.NOT_FOUND, "Driver not found", e);
+        verifyNoInteractions(ratings);
+    }
+
+    @Test
+    void driverProfileAverageWithoutAnIdIsNotFound() {
+        UniRideException e = assertThrows(UniRideException.class, () -> service.getAverageForDriverId(null));
+
+        assertError(HttpStatus.NOT_FOUND, "Driver not found", e);
+        verifyNoInteractions(drivers, ratings);
     }
 }

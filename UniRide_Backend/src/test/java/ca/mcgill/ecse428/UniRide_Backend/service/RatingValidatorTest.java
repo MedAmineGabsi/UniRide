@@ -121,13 +121,13 @@ class RatingValidatorTest {
     @ParameterizedTest
     @EnumSource(value = RideStatus.class, names = { "OPEN", "FULL", "CANCELLED" })
     void tripThatIsNotCompletedIsRejected(RideStatus status) {
-        assertError(HttpStatus.CONFLICT, "Trip is not completed",
+        assertError(HttpStatus.CONFLICT, "Ride is not completed",
                 () -> validator.validateEligibility(rideWithStatus(status), false, true));
     }
 
     @Test
     void userWithoutAcceptedSeatIsRejected() {
-        assertError(HttpStatus.FORBIDDEN, "Not a passenger on this trip",
+        assertError(HttpStatus.FORBIDDEN, "Not a passenger on this ride",
                 () -> validator.validateEligibility(rideWithStatus(RideStatus.COMPLETED), false, false));
     }
 

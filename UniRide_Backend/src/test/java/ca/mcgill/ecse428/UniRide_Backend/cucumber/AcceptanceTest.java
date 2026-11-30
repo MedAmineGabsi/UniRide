@@ -79,7 +79,7 @@ import org.junit.platform.launcher.listeners.TestExecutionSummary;
  * Every scenario / example row is run by the Cucumber engine with the usual glue and Spring context.
  */
 @DisplayNameGeneration(DisplayNameGenerator.Simple.class)
-@TestClassOrder(ClassOrderer.ClassName.class) // ID01, ID03, ID04, ID05, ID08, ID15, ID20, ID21
+@TestClassOrder(ClassOrderer.ClassName.class) // ID01, ID03, ID04, ID05, ID07, ID08, ID15, ID20, ID21
 class AcceptanceTest {
 
     @Test
@@ -279,35 +279,80 @@ class AcceptanceTest {
 
     @Nested
     @TestMethodOrder(FeatureFileOrder.class)
-    class ID08_Rate_Driver_Experience {
+    class ID07_Respond_A_Seat_Request {
 
         @TestFactory
-        Stream<DynamicNode> ID08_Passenger_rates_the_driver_of_a_completed_trip_Normal_Flow() {
+        Stream<DynamicNode> ID07_Driver_responds_to_a_pending_seat_request_Normal_Flow() {
             return outline();
         }
 
         @Test
-        void ID08_Driver_average_rating_is_updated_after_a_new_rating_Normal_Flow() throws Throwable {
+        void ID07_Driver_rejects_a_request_on_a_full_ride_Alternate_Flow() throws Throwable {
             scenario();
         }
 
         @Test
-        void ID08_Driver_average_rating_includes_ratings_from_different_trips_Normal_Flow() throws Throwable {
+        void ID07_Driver_accepts_the_request_for_the_last_available_seat_Alternate_Flow() throws Throwable {
             scenario();
         }
 
         @Test
-        void ID08_Driver_with_no_ratings_has_no_average_rating_Normal_Flow() throws Throwable {
+        void ID07_Another_driver_attempts_to_respond_to_a_seat_request_Error_Flow() throws Throwable {
+            scenario();
+        }
+
+        @Test
+        void ID07_Driver_attempts_to_accept_a_seat_request_when_the_ride_is_full_Error_Flow() throws Throwable {
+            scenario();
+        }
+
+        @TestFactory
+        Stream<DynamicNode> ID07_Driver_attempts_to_respond_to_a_request_that_is_not_pending_Error_Flow() {
+            return outline();
+        }
+
+        @Test
+        void ID07_Driver_attempts_to_respond_to_a_seat_request_that_does_not_exist_Error_Flow() throws Throwable {
+            scenario();
+        }
+    }
+
+    @Nested
+    @TestMethodOrder(FeatureFileOrder.class)
+    class ID08_Rate_Driver_Experience {
+
+        @TestFactory
+        Stream<DynamicNode> ID08_Passenger_rates_the_driver_of_a_completed_ride_Normal_Flow() {
+            return outline();
+        }
+
+        @Test
+        void ID08_Passenger_rates_the_driver_without_a_comment_Alternate_Flow() throws Throwable {
+            scenario();
+        }
+
+        @Test
+        void ID08_Passenger_rates_the_driver_with_a_comment_of_the_maximum_length_Alternate_Flow() throws Throwable {
+            scenario();
+        }
+
+        @Test
+        void ID08_Driver_s_average_rating_is_updated_after_a_new_rating_Normal_Flow() throws Throwable {
+            scenario();
+        }
+
+        @Test
+        void ID08_Driver_s_average_rating_includes_ratings_from_different_rides_Alternate_Flow() throws Throwable {
+            scenario();
+        }
+
+        @Test
+        void ID08_Driver_with_no_ratings_has_no_average_rating_Alternate_Flow() throws Throwable {
             scenario();
         }
 
         @TestFactory
         Stream<DynamicNode> ID08_Passenger_gives_a_score_outside_1_to_5_Error_Flow() {
-            return outline();
-        }
-
-        @TestFactory
-        Stream<DynamicNode> ID08_Passenger_gives_a_score_that_is_not_a_whole_number_Error_Flow() {
             return outline();
         }
 
@@ -317,37 +362,32 @@ class AcceptanceTest {
         }
 
         @Test
-        void ID08_Passenger_submits_a_comment_of_exactly_the_maximum_length_Normal_Flow() throws Throwable {
-            scenario();
-        }
-
-        @Test
         void ID08_Passenger_submits_a_comment_that_is_too_long_Error_Flow() throws Throwable {
             scenario();
         }
 
         @TestFactory
-        Stream<DynamicNode> ID08_Passenger_rates_the_driver_of_a_trip_that_is_not_completed_Error_Flow() {
+        Stream<DynamicNode> ID08_Passenger_rates_the_driver_of_a_ride_that_is_not_completed_Error_Flow() {
             return outline();
         }
 
         @TestFactory
-        Stream<DynamicNode> ID08_User_who_was_not_a_passenger_on_the_trip_tries_to_rate_the_driver_Error_Flow() {
+        Stream<DynamicNode> ID08_User_without_an_accepted_seat_on_the_ride_tries_to_rate_the_driver_Error_Flow() {
             return outline();
         }
 
         @Test
-        void ID08_Driver_tries_to_rate_themselves_on_their_own_trip_Error_Flow() throws Throwable {
+        void ID08_Driver_tries_to_rate_themselves_Error_Flow() throws Throwable {
             scenario();
         }
 
         @Test
-        void ID08_Passenger_rates_the_same_trip_twice_Error_Flow() throws Throwable {
+        void ID08_Passenger_rates_the_same_ride_twice_Error_Flow() throws Throwable {
             scenario();
         }
 
         @Test
-        void ID08_Passenger_rates_the_driver_of_a_trip_that_does_not_exist_Error_Flow() throws Throwable {
+        void ID08_Passenger_rates_the_driver_of_a_ride_that_does_not_exist_Error_Flow() throws Throwable {
             scenario();
         }
 
@@ -363,6 +403,11 @@ class AcceptanceTest {
 
         @TestFactory
         Stream<DynamicNode> ID15_Driver_adds_the_details_of_their_vehicle_Normal_Flow() {
+            return outline();
+        }
+
+        @TestFactory
+        Stream<DynamicNode> ID15_Driver_adds_a_vehicle_whose_license_plate_is_not_in_the_standard_format_Alternate_Flow() {
             return outline();
         }
 
@@ -397,42 +442,32 @@ class AcceptanceTest {
     class ID20_Finish_A_Ride {
 
         @Test
-        void ID20_The_driver_finishes_their_own_ride() throws Throwable {
+        void ID20_Driver_finishes_their_full_ride_Normal_Flow() throws Throwable {
             scenario();
         }
 
         @Test
-        void ID20_The_driver_finishes_an_open_ride_at_its_scheduled_arrival() throws Throwable {
+        void ID20_Driver_finishes_an_open_ride_exactly_at_its_scheduled_arrival_Alternate_Flow() throws Throwable {
             scenario();
         }
 
         @Test
-        void ID20_The_driver_cannot_finish_a_ride_before_its_scheduled_arrival() throws Throwable {
+        void ID20_Driver_attempts_to_finish_a_ride_before_its_scheduled_arrival_Error_Flow() throws Throwable {
             scenario();
         }
 
-        @Test
-        void ID20_Another_driver_cannot_finish_the_ride() throws Throwable {
-            scenario();
+        @TestFactory
+        Stream<DynamicNode> ID20_Someone_other_than_the_ride_s_driver_attempts_to_finish_it_Error_Flow() {
+            return outline();
+        }
+
+        @TestFactory
+        Stream<DynamicNode> ID20_Driver_attempts_to_finish_a_ride_that_is_not_open_or_full_Error_Flow() {
+            return outline();
         }
 
         @Test
-        void ID20_A_passenger_cannot_finish_a_ride() throws Throwable {
-            scenario();
-        }
-
-        @Test
-        void ID20_The_driver_cannot_finish_a_cancelled_ride() throws Throwable {
-            scenario();
-        }
-
-        @Test
-        void ID20_The_driver_cannot_finish_an_already_completed_ride() throws Throwable {
-            scenario();
-        }
-
-        @Test
-        void ID20_The_driver_tries_to_finish_a_ride_that_does_not_exist() throws Throwable {
+        void ID20_Driver_attempts_to_finish_a_ride_that_does_not_exist_Error_Flow() throws Throwable {
             scenario();
         }
     }
@@ -441,9 +476,14 @@ class AcceptanceTest {
     @TestMethodOrder(FeatureFileOrder.class)
     class ID21_Cancel_A_Ride {
 
-        @TestFactory
-        Stream<DynamicNode> ID21_The_driver_cancels_their_own_open_or_full_ride_Normal_Flow() {
-            return outline();
+        @Test
+        void ID21_Driver_cancels_their_open_ride_Normal_Flow() throws Throwable {
+            scenario();
+        }
+
+        @Test
+        void ID21_Driver_cancels_their_full_ride_Alternate_Flow() throws Throwable {
+            scenario();
         }
 
         @Test
@@ -452,22 +492,22 @@ class AcceptanceTest {
         }
 
         @TestFactory
-        Stream<DynamicNode> ID21_Someone_other_than_the_ride_s_driver_tries_to_cancel_it_Error_Flow() {
+        Stream<DynamicNode> ID21_Someone_other_than_the_ride_s_driver_attempts_to_cancel_it_Error_Flow() {
             return outline();
         }
 
         @TestFactory
-        Stream<DynamicNode> ID21_The_driver_tries_to_cancel_a_ride_that_has_already_departed_Error_Flow() {
+        Stream<DynamicNode> ID21_Driver_attempts_to_cancel_a_ride_that_has_already_departed_Error_Flow() {
             return outline();
         }
 
         @TestFactory
-        Stream<DynamicNode> ID21_The_driver_tries_to_cancel_a_ride_that_is_not_open_or_full_Error_Flow() {
+        Stream<DynamicNode> ID21_Driver_attempts_to_cancel_a_ride_that_is_not_open_or_full_Error_Flow() {
             return outline();
         }
 
         @Test
-        void ID21_The_driver_tries_to_cancel_a_ride_that_does_not_exist_Error_Flow() throws Throwable {
+        void ID21_Driver_attempts_to_cancel_a_ride_that_does_not_exist_Error_Flow() throws Throwable {
             scenario();
         }
     }

@@ -6,9 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -81,30 +81,36 @@ public class RateDriverStepDefinitions {
 
     // ------------------------------------------------------------------ When
 
-    /** {bigdecimal} so a score like 4.5 is sent as 4.5; whole scores are sent as integers (4). */
-    @When("passenger {string} rates the driver of ride {int} with score {bigdecimal} and comment {string}")
-    public void passengerRatesWithComment(String email, int rideId, BigDecimal score, String comment)
-            throws Exception {
+    @When("user {string} rates the driver of ride {int} with score {int} and comment {string}")
+    public void userRatesWithComment(String email, int rideId, int score, String comment) throws Exception {
         rate(email, rideId, score, comment);
     }
 
-    @When("passenger {string} rates the driver of ride {int} with score {int} and a comment of {int} characters")
-    public void passengerRatesWithCommentOfLength(String email, int rideId, int score, int length) throws Exception {
+    @When("user {string} rates the driver of ride {int} with score {int} and no comment")
+    public void userRatesWithoutComment(String email, int rideId, int score) throws Exception {
+        rate(email, rideId, score, null);
+    }
+
+    @When("user {string} rates the driver of ride {int} with score {int} and a comment of {int} characters")
+    public void userRatesWithCommentOfLength(String email, int rideId, int score, int length) throws Exception {
         rate(email, rideId, score, "a".repeat(length));
     }
 
-    @When("passenger {string} rates the driver of ride {int} without a score")
-    public void passengerRatesWithoutScore(String email, int rideId) throws Exception {
+    @When("user {string} rates the driver of ride {int} without a score")
+    public void userRatesWithoutScore(String email, int rideId) throws Exception {
         rate(email, rideId, null, null);
     }
 
-    // ------------------------------------------------------------------ Then
-
-    @Then("the rate-driver response status is {int}")
-    public void theResponseStatusIs(int status) throws Exception {
-        MockHttpServletResponse response = lastResponse.get();
-        assertEquals(status, response.getStatus(), response.getContentAsString());
+    /** The profile endpoint needs a signed-in user; the driver asks for their own average. */
+    @When("the average rating of driver {string} is requested")
+    public void averageRatingIsRequested(String email) throws Exception {
+        lastResponse.set(mockMvc.perform(get("/api/drivers/{driverId}/rating", driver(email).getId())
+                .with(jwt().jwt(token -> token.claim("email", email))))
+                .andReturn()
+                .getResponse());
     }
+
+    // ------------------------------------------------------------------ Then
 
     @Then("a rating is created by passenger {string} for driver {string} on ride {int} with score {int} and comment {string}")
     public void ratingIsCreatedWithComment(String passengerEmail, String driverEmail, int rideId, int score,
@@ -117,9 +123,16 @@ public class RateDriverStepDefinitions {
         }
     }
 
-    @Then("a rating is created by passenger {string} for driver {string} on ride {int} with score {int}")
-    public void ratingIsCreated(String passengerEmail, String driverEmail, int rideId, int score) {
-        createdRating(passengerEmail, driverEmail, rideId, score);
+    @Then("a rating is created by passenger {string} for driver {string} on ride {int} with score {int} and no comment")
+    public void ratingIsCreatedWithoutComment(String passengerEmail, String driverEmail, int rideId, int score) {
+        assertNull(createdRating(passengerEmail, driverEmail, rideId, score).getComment());
+    }
+
+    @Then("a rating is created by passenger {string} for driver {string} on ride {int} with score {int} and a comment of {int} characters")
+    public void ratingIsCreatedWithCommentOfLength(String passengerEmail, String driverEmail, int rideId, int score,
+            int length) {
+        Rating rating = createdRating(passengerEmail, driverEmail, rideId, score);
+        assertEquals("a".repeat(length), rating.getComment());
     }
 
     @Then("driver {string} has an average rating of {double} from {int} ratings")
@@ -129,20 +142,18 @@ public class RateDriverStepDefinitions {
         assertEquals(average, summary.averageRating());
     }
 
+    /** Checks the answer to "the average rating of driver ... is requested". */
     @Then("driver {string} has no average rating")
-    public void driverHasNoAverageRating(String email) {
-        DriverRatingSummary summary = ratingService.getAverageForDriver(driver(email));
+    public void driverHasNoAverageRating(String email) throws Exception {
+        MockHttpServletResponse response = lastResponse.get();
+        assertEquals(HttpStatus.OK.value(), response.getStatus(), response.getContentAsString());
+        DriverRatingSummary summary = jsonMapper.readValue(response.getContentAsString(), DriverRatingSummary.class);
         assertEquals(0, summary.ratingCount());
         assertNull(summary.averageRating());
     }
 
     @Then("no rating is created")
     public void noRatingIsCreated() throws Exception {
-        assertNoRatingCreated();
-    }
-
-    @Then("no additional rating is created")
-    public void noAdditionalRatingIsCreated() throws Exception {
         assertNoRatingCreated();
     }
 
