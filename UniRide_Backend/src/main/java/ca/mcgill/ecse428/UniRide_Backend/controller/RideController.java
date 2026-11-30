@@ -20,6 +20,7 @@ import ca.mcgill.ecse428.UniRide_Backend.dto.RideResponse;
 import ca.mcgill.ecse428.UniRide_Backend.dto.SearchRidesResponse;
 import ca.mcgill.ecse428.UniRide_Backend.exception.UniRideException;
 import ca.mcgill.ecse428.UniRide_Backend.model.Ride;
+import ca.mcgill.ecse428.UniRide_Backend.service.RideCancellationService;
 import ca.mcgill.ecse428.UniRide_Backend.service.RideSearchService;
 import ca.mcgill.ecse428.UniRide_Backend.service.RideService;
 
@@ -31,11 +32,14 @@ public class RideController {
     private static final List<String> EMAIL_CLAIMS = List.of("email", "preferred_username", "upn");
 
     private final RideService rideService;
+    private final RideCancellationService rideCancellationService;
     private final RideSearchService rideSearchService;
 
-    public RideController(RideService rideService, RideSearchService rideSearchService) {
+    public RideController(RideService rideService, RideSearchService rideSearchService,
+            RideCancellationService rideCancellationService) {
         this.rideService = rideService;
         this.rideSearchService = rideSearchService;
+        this.rideCancellationService = rideCancellationService;
     }
 
     /**
@@ -71,6 +75,18 @@ public class RideController {
     @PostMapping("/{rideId}/finish")
     public ResponseEntity<Void> finishRide(@AuthenticationPrincipal Jwt jwt, @PathVariable Integer rideId) {
         rideService.finishRide(emailOf(jwt), rideId);
+        return ResponseEntity.noContent().build();
+    }
+
+    /**
+     * Cancels the signed-in driver's ride, along with its pending and accepted seat requests.
+     *
+     * <p>204 on success; 403 if the user is not the ride's driver; 404 if the ride does not exist;
+     * 409 if the ride is not Open or Full or has already departed.
+     */
+    @PostMapping("/{rideId}/cancel")
+    public ResponseEntity<Void> cancelRide(@AuthenticationPrincipal Jwt jwt, @PathVariable Integer rideId) {
+        rideCancellationService.cancelRide(emailOf(jwt), rideId);
         return ResponseEntity.noContent().build();
     }
 
