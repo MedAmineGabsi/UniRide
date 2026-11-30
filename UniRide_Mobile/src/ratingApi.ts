@@ -48,9 +48,9 @@ const FIELD_MESSAGES: Record<string, keyof RatingErrors> = {
 
 /** Backend messages shown as they are, with a hint for the passenger. */
 const TRIP_MESSAGES: Record<string, string> = {
-  'Trip not found': 'Trip not found. It may have been removed.',
-  'Trip is not completed': 'Trip is not completed. You can rate the driver once the trip is finished.',
-  'Not a passenger on this trip': 'Not a passenger on this trip. Only passengers can rate the driver.',
+  'Ride not found': 'Ride not found. It may have been removed.',
+  'Ride is not completed': 'Ride is not completed. You can rate the driver once the ride is finished.',
+  'Not a passenger on this ride': 'Not a passenger on this ride. Only passengers can rate the driver.',
   'Already rated': 'Already rated. You can rate a driver only once per trip.',
   'Cannot rate yourself': 'Cannot rate yourself. You drove this trip.',
 };
@@ -92,7 +92,7 @@ export async function submitRating(
   getAccessToken: AccessTokenProvider,
 ): Promise<SubmitRatingResult> {
   if (!Number.isInteger(rideId) || rideId <= 0) {
-    return { ok: false, message: 'Trip not found', errors: {}, final: true };
+    return { ok: false, message: 'Ride not found', errors: {}, final: true };
   }
   const bearer = await token(getAccessToken);
   if (!bearer) {
@@ -130,7 +130,7 @@ export async function submitRating(
       return { ok: false, message: 'Please correct the highlighted fields.', errors: { [field]: message } };
     }
     if (message && TRIP_MESSAGES[message]) {
-      return { ok: false, message: TRIP_MESSAGES[message], errors: {}, final: message !== 'Trip is not completed' };
+      return { ok: false, message: TRIP_MESSAGES[message], errors: {}, final: message !== 'Ride is not completed' };
     }
     return { ok: false, message: message ?? 'Could not submit your rating. Please try again.', errors: {} };
   } catch {

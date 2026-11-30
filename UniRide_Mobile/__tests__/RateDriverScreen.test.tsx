@@ -97,8 +97,8 @@ it('shows a score error returned by the backend under the stars', async () => {
 
 it.each([
   ['Already rated', 409],
-  ['Not a passenger on this trip', 403],
-  ['Trip not found', 404],
+  ['Not a passenger on this ride', 403],
+  ['Ride not found', 404],
   ['Cannot rate yourself', 403],
 ])('shows "%s" and stops the passenger from retrying', async (message, status) => {
   respondWith(status, { message });
@@ -111,13 +111,13 @@ it.each([
   expect(star(1)).toBeDisabled();
 });
 
-it('shows "Trip is not completed" and keeps the form usable', async () => {
-  respondWith(409, { message: 'Trip is not completed' });
+it('shows "Ride is not completed" and keeps the form usable', async () => {
+  respondWith(409, { message: 'Ride is not completed' });
   await renderForm();
 
   await fireEvent.press(star(4));
   await submit();
-  expect(await screen.findByTestId('rating-error')).toHaveTextContent('Trip is not completed', { exact: false });
+  expect(await screen.findByTestId('rating-error')).toHaveTextContent('Ride is not completed', { exact: false });
   expect(screen.getByRole('button', { name: 'Submit rating' })).toBeEnabled();
 });
 

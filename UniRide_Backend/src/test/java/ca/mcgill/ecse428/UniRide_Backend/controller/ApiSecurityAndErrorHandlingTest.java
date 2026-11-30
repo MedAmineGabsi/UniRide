@@ -112,11 +112,11 @@ class ApiSecurityAndErrorHandlingTest {
     }
 
     @Test
-    void unregisteredUserRatingADriverIsAnUnauthorizedRequest() throws Exception {
+    void unregisteredUserCannotRateADriver() throws Exception {
         mockMvc.perform(post("/api/rides/1/ratings").with(signedInAs(UNKNOWN_EMAIL))
                 .contentType(MediaType.APPLICATION_JSON).content("{\"score\": 4}"))
-                .andExpect(status().isUnauthorized())
-                .andExpect(jsonPath("$.message").value("Unauthorized request"));
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("User not found"));
     }
 
     @Test

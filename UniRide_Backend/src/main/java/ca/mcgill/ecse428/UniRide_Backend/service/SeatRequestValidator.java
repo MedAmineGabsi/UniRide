@@ -80,7 +80,7 @@ public class SeatRequestValidator {
     }
     public void validateDriverAuthorization(boolean requesterDrivesTheRide) {
         if (!requesterDrivesTheRide) {
-            throw new UniRideException(HttpStatus.FORBIDDEN, "Unauthorized: Only the driver of this ride can respond to requests");
+            throw new UniRideException(HttpStatus.FORBIDDEN, "Only the ride owner can respond to seat requests");
         }
     }
 
@@ -92,7 +92,7 @@ public class SeatRequestValidator {
 
     public void validatePendingStatus(SeatRequestStatus currentStatus) {
         if (currentStatus != SeatRequestStatus.PENDING) {
-            throw new UniRideException(HttpStatus.BAD_REQUEST, "Seat request must be PENDING to update status");
+            throw new UniRideException(HttpStatus.BAD_REQUEST, "Only pending seat requests can be answered");
         }
     }
 }

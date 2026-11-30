@@ -123,13 +123,13 @@ class RatingServiceTest {
     }
 
     @Test
-    void unregisteredUserIsUnauthorizedBeforeAnythingElse() {
+    void unregisteredUserIsNotFoundBeforeAnythingElse() {
         when(persons.findByEmailIgnoreCase("fred.smith@gmail.com")).thenReturn(Optional.empty());
 
         UniRideException e = assertThrows(UniRideException.class,
                 () -> service.rateDriver("fred.smith@gmail.com", RIDE_ID, 0, null));
 
-        assertError(HttpStatus.UNAUTHORIZED, "Unauthorized request", e);
+        assertError(HttpStatus.NOT_FOUND, "User not found", e);
         verifyNoInteractions(rides, ratings);
     }
 
@@ -162,7 +162,7 @@ class RatingServiceTest {
 
         UniRideException e = assertThrows(UniRideException.class, () -> service.rateDriver(EMAIL, 99, 4, null));
 
-        assertError(HttpStatus.NOT_FOUND, "Trip not found", e);
+        assertError(HttpStatus.NOT_FOUND, "Ride not found", e);
     }
 
     @Test
@@ -189,7 +189,7 @@ class RatingServiceTest {
 
         UniRideException e = assertThrows(UniRideException.class, () -> service.rateDriver(EMAIL, RIDE_ID, 4, null));
 
-        assertError(HttpStatus.FORBIDDEN, "Not a passenger on this trip", e);
+        assertError(HttpStatus.FORBIDDEN, "Not a passenger on this ride", e);
         verify(ratings, never()).saveAndFlush(any());
     }
 

@@ -54,8 +54,8 @@ public class AddVehicleStepDefinitions {
         }
     }
 
-    @When("driver {string} adds a vehicle with the following details:")
-    public void driverAddsVehicle(String email, DataTable details) throws Exception {
+    @When("user {string} adds a vehicle with the following details:")
+    public void userAddsVehicle(String email, DataTable details) throws Exception {
         carCountBefore = cars.count();
         lastResponse.set(mvc.perform(post("/api/cars")
                 .with(jwt().jwt(token -> token.claim("email", email)))
@@ -83,18 +83,12 @@ public class AddVehicleStepDefinitions {
         assertEquals("/api/cars/" + saved.getId(), response.getHeader("Location"));
     }
 
-    @Then("the {string} field error is {string}")
+    @Then("the error for field {string} is {string}")
     public void fieldErrorIs(String field, String message) throws Exception {
         var response = lastResponse.get();
         assertEquals(HttpStatus.BAD_REQUEST.value(), response.getStatus(), response.getContentAsString());
         ErrorResponse error = json.readValue(response.getContentAsString(), ErrorResponse.class);
-        assertEquals(message, error.errors().get(field));
-    }
-
-    @Then("no vehicle is registered for driver {string}")
-    public void noVehicleForDriver(String email) throws Exception {
-        noNewVehicle();
-        assertFalse(cars.existsByDriverId(driverOf(email).getId()));
+        assertEquals(message, error.errors().get(apiNameOf(field)));
     }
 
     @Then("no new vehicle is registered")
@@ -110,6 +104,15 @@ public class AddVehicleStepDefinitions {
         noNewVehicle();
         assertEquals(HttpStatus.CONFLICT.value(), lastResponse.get().getStatus());
         assertEquals(plate, cars.findByDriverId(driverOf(email).getId()).orElseThrow().getLicensePlate());
+    }
+
+    /** The feature file writes "license plate"; the API reports it as "licensePlate". */
+    private static String apiNameOf(String field) {
+        return switch (field) {
+            case "license plate" -> "licensePlate";
+            case "seat capacity" -> "seatCapacity";
+            default -> field;
+        };
     }
 
     private Driver driverOf(String email) {

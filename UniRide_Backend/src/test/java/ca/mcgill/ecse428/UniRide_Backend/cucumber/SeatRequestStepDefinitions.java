@@ -4,6 +4,7 @@ package ca.mcgill.ecse428.UniRide_Backend.cucumber;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -12,6 +13,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
@@ -49,8 +51,9 @@ import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
 
 /**
- * Step definitions for ID05 Request For Seat. The Background steps (current date, drivers,
- * passengers, rides) are also used by ID04 Search For Rides.
+ * Step definitions for ID05 Request For Seat, ID07 Respond to Seat Request, ID20 Finish a Ride and
+ * ID21 Cancel a Ride. The Background steps (current date, drivers, passengers, rides) are shared
+ * with other features.
  */
 public class SeatRequestStepDefinitions {
 
@@ -172,17 +175,11 @@ public class SeatRequestStepDefinitions {
         assertEquals(RideStatus.valueOf(status.toUpperCase(Locale.ROOT)), ride.getStatus());
     }
 
-    @When("driver {string} attempts to finish ride {int}")
-    public void driverAttemptsToFinishRide(String email, int rideId) throws Exception {
+    @When("user {string} attempts to finish ride {int}")
+    public void userAttemptsToFinishRide(String email, int rideId) throws Exception {
         lastResponse.set(mockMvc.perform(post("/api/rides/{rideId}/finish", databaseIdOf(rideId))
                 .with(jwt().jwt(token -> token.claim("email", email))))
                 .andReturn().getResponse());
-    }
-
-    @Then("the finish-ride response status is {int}")
-    public void finishRideResponseStatusIs(int status) throws Exception {
-        MockHttpServletResponse response = lastResponse.get();
-        assertEquals(status, response.getStatus(), response.getContentAsString());
     }
 
     // ------------------------------------------------------------------ ID21
@@ -192,12 +189,6 @@ public class SeatRequestStepDefinitions {
         lastResponse.set(mockMvc.perform(post("/api/rides/{rideId}/cancel", databaseIdOf(rideId))
                 .with(jwt().jwt(token -> token.claim("email", email))))
                 .andReturn().getResponse());
-    }
-
-    @Then("the cancel-ride response status is {int}")
-    public void cancelRideResponseStatusIs(int status) throws Exception {
-        MockHttpServletResponse response = lastResponse.get();
-        assertEquals(status, response.getStatus(), response.getContentAsString());
     }
 
     @Then("the seat request of passenger {string} on ride {int} has status {string}")
@@ -256,42 +247,25 @@ public class SeatRequestStepDefinitions {
         assertNoSeatRequestCreated();
     }
 
-    @When("driver {string} responds to the seat request for passenger {string} on ride {int} with {string}")
-    public void driverRespondsToSeatRequest(String driverEmail, String passengerEmail, int rideId, String newStatus) throws Exception {
-        // Find the specific request ID
-        Integer requestId = jdbcTemplate.queryForObject("""
-                SELECT s.id
-                FROM seat_request s
-                JOIN person_role_assignment a ON a.role_id = s.passenger_id
-                JOIN person p ON p.id = a.person_id
-                WHERE lower(p.email) = lower(?) AND s.ride_id = ?
-                """, Integer.class, passengerEmail, databaseIdOf(rideId));
+    // ------------------------------------------------------------------ ID07
+
+    @Given("passenger {string} has no seat request on ride {int}")
+    public void passengerHasNoSeatRequest(String email, int rideId) {
+        assertTrue(seatRequestIds(email, rideId).isEmpty());
+    }
+
+    /** If the passenger has no request on the ride, answers a request id that does not exist. */
+    @When("user {string} responds to the seat request of passenger {string} on ride {int} with {string}")
+    public void userRespondsToSeatRequest(String userEmail, String passengerEmail, int rideId, String newStatus)
+            throws Exception {
+        int requestId = seatRequestIds(passengerEmail, rideId).stream().findFirst().orElse(Integer.MAX_VALUE);
 
         lastResponse.set(mockMvc.perform(patch(SEAT_REQUESTS_URL + "/" + requestId)
-                .with(jwt().jwt(token -> token.claim("email", driverEmail)))
+                .with(jwt().jwt(token -> token.claim("email", userEmail)))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"status\": \"" + newStatus.toUpperCase(Locale.ROOT) + "\"}"))
                 .andReturn()
                 .getResponse());
-    }
-
-    @Then("the seat request for passenger {string} on ride {int} has status {string}")
-    public void seatRequestHasStatus(String passengerEmail, int rideId, String expectedStatus) {
-        String actualStatus = jdbcTemplate.queryForObject("""
-                SELECT s.status
-                FROM seat_request s
-                JOIN person_role_assignment a ON a.role_id = s.passenger_id
-                JOIN person p ON p.id = a.person_id
-                WHERE lower(p.email) = lower(?) AND s.ride_id = ?
-                """, String.class, passengerEmail, databaseIdOf(rideId));
-        
-        assertEquals(expectedStatus.trim().toUpperCase(Locale.ROOT), actualStatus);
-    }
-
-    @Then("ride {int} has status {string}")
-    public void rideHasStatus(int rideId, String expectedStatus) {
-        Ride ride = rideRepository.findById(databaseIdOf(rideId)).orElseThrow();
-        assertEquals(RideStatus.valueOf(expectedStatus.trim().toUpperCase(Locale.ROOT)), ride.getStatus());
     }
 
     // ------------------------------------------------------------------ helpers
@@ -300,6 +274,16 @@ public class SeatRequestStepDefinitions {
         MockHttpServletResponse response = lastResponse.get();
         assertNotEquals(HttpStatus.CREATED.value(), response.getStatus(), response.getContentAsString());
         assertEquals(seatRequestCountBefore, seatRequestRepository.count(), "No seat request should be saved");
+    }
+
+    private List<Integer> seatRequestIds(String passengerEmail, int rideId) {
+        return jdbcTemplate.queryForList("""
+                SELECT s.id
+                FROM seat_request s
+                JOIN person_role_assignment a ON a.role_id = s.passenger_id
+                JOIN person p ON p.id = a.person_id
+                WHERE lower(p.email) = lower(?) AND s.ride_id = ?
+                """, Integer.class, passengerEmail, databaseIdOf(rideId));
     }
 
     private int databaseIdOf(int rideId) {

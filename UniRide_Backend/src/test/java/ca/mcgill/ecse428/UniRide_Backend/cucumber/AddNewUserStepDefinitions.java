@@ -94,7 +94,7 @@ public class AddNewUserStepDefinitions {
         draft.phoneNumber = phoneNumber;
     }
 
-    @Given("^no UniRide user exists with email (.+)$")
+    @Given("^no UniRide user exists with email \"?([^\"]+)\"?$")
     public void noUserExistsWithEmail(String email) {
         assertTrue(personRepository.findByEmail(email).isEmpty());
     }

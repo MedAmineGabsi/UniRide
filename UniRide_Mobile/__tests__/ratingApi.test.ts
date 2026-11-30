@@ -67,9 +67,9 @@ describe('submitRating', () => {
   });
 
   it.each([
-    [404, 'Trip not found', true],
-    [409, 'Trip is not completed', false],
-    [403, 'Not a passenger on this trip', true],
+    [404, 'Ride not found', true],
+    [409, 'Ride is not completed', false],
+    [403, 'Not a passenger on this ride', true],
     [409, 'Already rated', true],
     [403, 'Cannot rate yourself', true],
   ])('returns the %i "%s" error', async (status, message, final) => {

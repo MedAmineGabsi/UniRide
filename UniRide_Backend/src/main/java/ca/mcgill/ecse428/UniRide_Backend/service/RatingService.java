@@ -28,7 +28,8 @@ import ca.mcgill.ecse428.UniRide_Backend.repository.SeatRequestRepository;
 public class RatingService {
 
     public static final String UNAUTHORIZED_MESSAGE = "Unauthorized request";
-    public static final String TRIP_NOT_FOUND_MESSAGE = "Trip not found";
+    public static final String USER_NOT_FOUND_MESSAGE = "User not found";
+    public static final String TRIP_NOT_FOUND_MESSAGE = "Ride not found";
     public static final String DRIVER_NOT_FOUND_MESSAGE = "Driver not found";
 
     /** Name of the UNIQUE (ride_id, passenger_id) constraint (V8). */
@@ -61,14 +62,17 @@ public class RatingService {
     }
 
     /**
-     * The person with this email rates the driver of a ride. Checks run in this order: the rater
-     * is a UniRide user (401), the score and comment are valid (400), the ride exists (404), the
-     * rater may rate it (403 / 409), and has not rated it yet (409).
+     * The person with this email rates the driver of a ride. Checks run in this order: there is an
+     * email (401), it belongs to a UniRide user (404), the score and comment are valid (400), the
+     * ride exists (404), the rater may rate it (403 / 409), and has not rated it yet (409).
      */
     @Transactional
     public RateDriverResult rateDriver(String raterEmail, Integer rideId, Number score, String comment) {
-        if (raterEmail == null || personRepository.findByEmailIgnoreCase(raterEmail).isEmpty()) {
+        if (raterEmail == null) {
             throw new UniRideException(HttpStatus.UNAUTHORIZED, UNAUTHORIZED_MESSAGE);
+        }
+        if (personRepository.findByEmailIgnoreCase(raterEmail).isEmpty()) {
+            throw new UniRideException(HttpStatus.NOT_FOUND, USER_NOT_FOUND_MESSAGE);
         }
 
         int validScore = validator.validateScore(score);

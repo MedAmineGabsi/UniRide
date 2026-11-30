@@ -104,7 +104,7 @@ public class RideService {
         }
         LocalDateTime arrival = ride.getDepartureDateTime().plusMinutes(ride.getDurationMinutes());
         if (LocalDateTime.now(clock).isBefore(arrival)) {
-            throw new UniRideException(HttpStatus.CONFLICT, "Ride cannot be finished before scheduled arrival");
+            throw new UniRideException(HttpStatus.CONFLICT, "Ride cannot be finished before its scheduled arrival");
         }
         ride.setStatus(RideStatus.COMPLETED);
     }
