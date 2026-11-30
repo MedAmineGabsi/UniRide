@@ -65,7 +65,7 @@ export default function App({
         <CreateRideScreen getAccessToken={getAccessToken} />
       </View>
       <View style={show('vehicle')}>
-        <VehicleDetailsScreen submitVehicle={vehicleSubmitter} />
+        <VehicleDetailsScreen submitVehicle={vehicleSubmitter} onSignIn={onSignIn} />
       </View>
       <View style={show('seatRequests')}>
         <SeatRequestResponseScreen requests={seatRequests} getAccessToken={getAccessToken} onSignIn={onSignIn} />
