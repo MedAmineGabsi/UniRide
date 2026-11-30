@@ -29,6 +29,7 @@ public class RatingService {
 
     public static final String UNAUTHORIZED_MESSAGE = "Unauthorized request";
     public static final String TRIP_NOT_FOUND_MESSAGE = "Trip not found";
+    public static final String DRIVER_NOT_FOUND_MESSAGE = "Driver not found";
 
     /** Name of the UNIQUE (ride_id, passenger_id) constraint (V8). */
     static final String UNIQUE_RATING_CONSTRAINT = "rating_ride_passenger_key";
@@ -106,6 +107,14 @@ public class RatingService {
     @Transactional(readOnly = true)
     public DriverRatingSummary getAverageForDriver(Driver driver) {
         return ratingRepository.getAverageForDriver(driver);
+    }
+
+    /** TID101: the average shown on a driver's profile; 404 if there is no such driver. */
+    @Transactional(readOnly = true)
+    public DriverRatingSummary getAverageForDriverId(Integer driverId) {
+        Driver driver = Optional.ofNullable(driverId).flatMap(driverRepository::findById)
+                .orElseThrow(() -> new UniRideException(HttpStatus.NOT_FOUND, DRIVER_NOT_FOUND_MESSAGE));
+        return getAverageForDriver(driver);
     }
 
     /**

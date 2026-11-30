@@ -2,6 +2,7 @@ package ca.mcgill.ecse428.UniRide_Backend.controller;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -97,6 +98,48 @@ class ApiSecurityAndErrorHandlingTest {
         mockMvc.perform(post("/api/rides").with(jwt()).contentType(MediaType.APPLICATION_JSON).content(VALID_RIDE))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.message").value("Token does not contain an email"));
+    }
+
+    // ------------------------------------------------------------------ TID098: rating sign-in
+
+    @Test
+    void ratingADriverWithoutSignInIsAnUnauthorizedRequest() throws Exception {
+        mockMvc.perform(post("/api/rides/1/ratings").contentType(MediaType.APPLICATION_JSON)
+                .content("{\"score\": 4}"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.message").value("Unauthorized request"));
+    }
+
+    @Test
+    void unregisteredUserRatingADriverIsAnUnauthorizedRequest() throws Exception {
+        mockMvc.perform(post("/api/rides/1/ratings").with(signedInAs(UNKNOWN_EMAIL))
+                .contentType(MediaType.APPLICATION_JSON).content("{\"score\": 4}"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.message").value("Unauthorized request"));
+    }
+
+    @Test
+    void ratingTokenWithoutAnEmailIsAnUnauthorizedRequest() throws Exception {
+        mockMvc.perform(post("/api/rides/1/ratings").with(jwt())
+                .contentType(MediaType.APPLICATION_JSON).content("{\"score\": 4}"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.message").value("Unauthorized request"));
+    }
+
+    // ------------------------------------------------------------------ TID101: driver profile rating
+
+    @Test
+    void driverRatingRequiresSignIn() throws Exception {
+        mockMvc.perform(get("/api/drivers/1/rating"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.message").value("Unauthorized request"));
+    }
+
+    @Test
+    void ratingOfAnUnknownDriverIsNotFound() throws Exception {
+        mockMvc.perform(get("/api/drivers/999999/rating").with(signedInAs(UNKNOWN_EMAIL)))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Driver not found"));
     }
 
     // ------------------------------------------------------------------ error responses
