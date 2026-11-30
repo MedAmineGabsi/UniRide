@@ -1,25 +1,8 @@
 import { API_BASE_URL } from './config';
 import type { AccessTokenProvider } from './rideApi';
+import type { VehicleValues, VehicleErrors, VehicleSubmitResult, VehicleSubmitter } from './vehicleForm';
 
-/**
- * Structurally matches VehicleValues in the pending vehicle form PR (#177).
- * TODO(TID109): After #177 merges, import VehicleValues, VehicleErrors and
- * VehicleSubmitResult from vehicleForm instead of the local equivalents below.
- * In App.tsx, replace vehicleApiNotReady with createVehicleSubmitter(getAccessToken).
- * Run typecheck and tests after connecting the form; this module is not wired to the UI yet.
- */
-interface VehicleApiValues {
-  make: string;
-  model: string;
-  color: string;
-  licensePlate: string;
-  seatCapacity: string;
-}
-
-type VehicleApiErrors = Partial<Record<keyof VehicleApiValues, string>>;
-export type CreateVehicleResult =
-  | { ok: true }
-  | { ok: false; message: string; errors: VehicleApiErrors; authenticationRequired?: boolean };
+export type CreateVehicleResult = VehicleSubmitResult;
 
 /** Matches UniRide_Backend dto/CreateCarRequest.java. Driver identity comes from the token. */
 export interface CreateVehicleRequest {
@@ -30,7 +13,7 @@ export interface CreateVehicleRequest {
   seatCapacity: number;
 }
 
-export function buildCreateVehicleRequest(values: VehicleApiValues): CreateVehicleRequest {
+export function buildCreateVehicleRequest(values: VehicleValues): CreateVehicleRequest {
   return {
     make: values.make.trim(),
     model: values.model.trim(),
@@ -44,7 +27,7 @@ const VEHICLE_FIELDS = ['make', 'model', 'color', 'licensePlate', 'seatCapacity'
 
 /** POSTs validated vehicle values. Failures are returned to the form rather than thrown. */
 export async function createVehicle(
-  values: VehicleApiValues,
+  values: VehicleValues,
   getAccessToken: AccessTokenProvider,
 ): Promise<CreateVehicleResult> {
   let token: string | null;
@@ -81,7 +64,7 @@ export async function createVehicle(
       body = null;
     }
     const payload = body && typeof body === 'object' ? body as Record<string, unknown> : {};
-    const errors: VehicleApiErrors = {};
+    const errors: VehicleErrors = {};
     if (payload.errors && typeof payload.errors === 'object') {
       for (const field of VEHICLE_FIELDS) {
         const message = (payload.errors as Record<string, unknown>)[field];
@@ -103,6 +86,6 @@ export async function createVehicle(
 }
 
 /** Compatible with the vehicle screen's submitVehicle prop; bind the current token provider once. */
-export function createVehicleSubmitter(getAccessToken: AccessTokenProvider) {
-  return (values: VehicleApiValues): Promise<CreateVehicleResult> => createVehicle(values, getAccessToken);
+export function createVehicleSubmitter(getAccessToken: AccessTokenProvider): VehicleSubmitter {
+  return (values: VehicleValues): Promise<CreateVehicleResult> => createVehicle(values, getAccessToken);
 }
