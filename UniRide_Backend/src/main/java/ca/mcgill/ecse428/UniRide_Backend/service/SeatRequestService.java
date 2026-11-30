@@ -11,7 +11,9 @@ import org.springframework.transaction.annotation.Transactional;
 import ca.mcgill.ecse428.UniRide_Backend.exception.UniRideException;
 import ca.mcgill.ecse428.UniRide_Backend.model.Passenger;
 import ca.mcgill.ecse428.UniRide_Backend.model.Ride;
+import ca.mcgill.ecse428.UniRide_Backend.model.RideStatus;
 import ca.mcgill.ecse428.UniRide_Backend.model.SeatRequest;
+import ca.mcgill.ecse428.UniRide_Backend.model.SeatRequestStatus;
 import ca.mcgill.ecse428.UniRide_Backend.repository.DriverRepository;
 import ca.mcgill.ecse428.UniRide_Backend.repository.PassengerRepository;
 import ca.mcgill.ecse428.UniRide_Backend.repository.RideRepository;
@@ -78,5 +80,35 @@ public class SeatRequestService {
         return driverRepository.findByPersonEmail(email)
                 .map(driver -> driver.getId().equals(rideDriverId))
                 .orElse(false);
+    }
+
+    @Transactional
+    public SeatRequest respondToSeatRequest(Integer requestId, String driverEmail, String requestedStatus) {
+        SeatRequestStatus newStatus = validator.parseStatus(requestedStatus);
+        validator.validateResponseStatus(newStatus);
+
+        SeatRequest seatRequest = seatRequestRepository.findById(requestId)
+                .orElseThrow(() -> new UniRideException(HttpStatus.NOT_FOUND, "Seat request not found"));
+        Ride ride = seatRequest.getRide();
+
+        validator.validateDriverAuthorization(drivesTheRide(driverEmail, ride));
+        validator.validatePendingStatus(seatRequest.getStatus());
+
+        if (newStatus == SeatRequestStatus.ACCEPTED) {
+            if (ride.getStatus() == RideStatus.FULL) {
+                validator.validateRequestedSeats(seatRequest.getSeatsRequested(), 0);
+            }
+            validator.validateRide(ride);
+            validator.validateNotDeparted(ride, LocalDateTime.now(clock));
+            int availableSeats = seatAvailabilityCalculator.calculateAvailableSeats(ride);
+            validator.validateRequestedSeats(seatRequest.getSeatsRequested(), availableSeats);
+            if (seatRequest.getSeatsRequested() == availableSeats) {
+                ride.setStatus(RideStatus.FULL);
+                rideRepository.save(ride);
+            }
+        }
+
+        seatRequest.setStatus(newStatus);
+        return seatRequestRepository.save(seatRequest);
     }
 }

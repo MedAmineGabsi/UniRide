@@ -51,4 +51,16 @@ public class SeatRequestController {
         }
         throw new UniRideException(HttpStatus.UNAUTHORIZED, "Token does not contain an email");
     }
+
+    @PatchMapping("/seat-requests/{id}")
+    public ResponseEntity<SeatRequestDto.Response> respondToSeatRequest(
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable Integer id,
+            @RequestBody SeatRequestDto.Request requestDto) {
+        
+        String driverEmail = emailOf(jwt);
+        SeatRequest updatedRequest = seatRequestService.respondToSeatRequest(id, driverEmail, requestDto.getStatus());
+
+        return new ResponseEntity<>(new SeatRequestDto.Response(updatedRequest), HttpStatus.OK);
+    }
 }
