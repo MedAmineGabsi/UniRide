@@ -8,11 +8,13 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import ca.mcgill.ecse428.UniRide_Backend.dto.DriverRatingSummary;
 import ca.mcgill.ecse428.UniRide_Backend.dto.RatingDto;
 import ca.mcgill.ecse428.UniRide_Backend.exception.UniRideException;
 import ca.mcgill.ecse428.UniRide_Backend.service.RatingService;
@@ -40,6 +42,16 @@ public class RatingController {
                 emailOf(jwt), rideId, request.score(), request.comment());
 
         return new ResponseEntity<>(RatingDto.Response.from(result), HttpStatus.CREATED);
+    }
+
+    /**
+     * TID101: a driver's average rating, for their profile. 200 with
+     * {@code {"averageRating": 4.5, "ratingCount": 2}} (averageRating is null with no ratings),
+     * 404 "Driver not found".
+     */
+    @GetMapping("/api/drivers/{driverId}/rating")
+    public DriverRatingSummary getDriverRating(@PathVariable Integer driverId) {
+        return ratingService.getAverageForDriverId(driverId);
     }
 
     private static String emailOf(Jwt jwt) {

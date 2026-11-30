@@ -1,4 +1,4 @@
-// TID094, TID096
+// TID094, TID096, TID101
 package ca.mcgill.ecse428.UniRide_Backend.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -224,5 +224,34 @@ class RatingServiceTest {
 
         assertSame(other, assertThrows(DataIntegrityViolationException.class,
                 () -> service.rateDriver(EMAIL, RIDE_ID, 4, null)));
+    }
+
+    // ------------------------------------------------------------------ TID101: profile average
+
+    @Test
+    void driverProfileAverageIsLookedUpById() {
+        DriverRatingSummary average = new DriverRatingSummary(Double.valueOf(4.33), 3L);
+        when(drivers.findById(10)).thenReturn(Optional.of(rideDriver));
+        when(ratings.getAverageForDriver(rideDriver)).thenReturn(average);
+
+        assertSame(average, service.getAverageForDriverId(10));
+    }
+
+    @Test
+    void driverProfileAverageOfAnUnknownDriverIsNotFound() {
+        when(drivers.findById(99)).thenReturn(Optional.empty());
+
+        UniRideException e = assertThrows(UniRideException.class, () -> service.getAverageForDriverId(99));
+
+        assertError(HttpStatus.NOT_FOUND, "Driver not found", e);
+        verifyNoInteractions(ratings);
+    }
+
+    @Test
+    void driverProfileAverageWithoutAnIdIsNotFound() {
+        UniRideException e = assertThrows(UniRideException.class, () -> service.getAverageForDriverId(null));
+
+        assertError(HttpStatus.NOT_FOUND, "Driver not found", e);
+        verifyNoInteractions(drivers, ratings);
     }
 }
