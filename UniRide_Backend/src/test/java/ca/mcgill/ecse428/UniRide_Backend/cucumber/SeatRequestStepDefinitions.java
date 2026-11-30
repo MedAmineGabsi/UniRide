@@ -263,7 +263,6 @@ public class SeatRequestStepDefinitions {
         assertEquals(seatRequestCountBefore, seatRequestRepository.count(), "No seat request should be saved");
     }
 
-    /** Database id of a feature file ride; an unknown ride_id is sent as is, so it is not found. */
     private int databaseIdOf(int rideId) {
         return rideIds.databaseIdOf(rideId);
     }
