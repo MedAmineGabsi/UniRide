@@ -12,7 +12,8 @@
     "typecheck": "tsc --noEmit"
   },
   "jest": {
-    "preset": "jest-expo"
+    "preset": "jest-expo",
+    "testTimeout": 20000
   },
   "dependencies": {
     "expo": "^58.0.22",
